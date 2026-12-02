@@ -1,4 +1,7 @@
 <link rel="stylesheet" type="text/css" href="{{websiteRoot}}/css/character.css">
+{{#if zhTooltips}}
+<link rel="stylesheet" type="text/css" href="{{websiteRoot}}/css/zh-item-tooltip.css">
+{{/if}}
 {{> icons }}
 <script type="application/javascript">
 	const aowow_tooltips = {
@@ -84,7 +87,7 @@
 		{{#each data.equipmentList}}
 		<div class="equipment-row">
 			<span class="equipment-slot">{{slotName}}</span>
-			<a class="equipment-name q{{quality}}" href="{{@root.aowow}}/?item={{itemEntry}}">{{name}}</a>
+			<a class="equipment-name q{{quality}}" href="{{@root.aowow}}/?item={{itemEntry}}"{{#if @root.zhTooltips}} data-disable-wowhead-tooltip="true" data-zh-item="{{itemEntry}}" data-zh-params="{{tipParams}}"{{/if}}>{{name}}</a>
 		</div>
 		{{/each}}
 	</div>
@@ -263,7 +266,7 @@
 			characterModel.items.push(...items);
 		}
 
-		function createItemSlot(item, invSlot, icon, quality, rel, container) {
+		function createItemSlot(item, invSlot, icon, quality, rel, container, zhParams) {
 			const $item = $itemSlotTemplate.clone();
 			$item
 				.data("icon", icon)
@@ -274,6 +277,12 @@
 				$item.data("item", item);
 				$item.find("a").attr("href", `{{aowow}}/?item=${item}`);
 				$item.find("a").attr("rel", rel);
+				if (zhParams !== undefined && zhParams !== null) {
+					$item.find("a")
+						.attr("data-disable-wowhead-tooltip", "true")
+						.attr("data-zh-item", item)
+						.attr("data-zh-params", zhParams);
+				}
 			}
 			$item.appendTo($(container));
 		}
@@ -298,7 +307,8 @@
 						rel.push("rand=" + item.randomPropertyId);
 					}
 				}
-				createItemSlot(item?.itemEntry, slot, item?.icon?.toLowerCase(), item?.quality, rel.join("&"), side.element);
+				createItemSlot(item?.itemEntry, slot, item?.icon?.toLowerCase(), item?.quality, rel.join("&"), side.element,
+					{{#if zhTooltips}}item?.tipParams ?? null{{else}}null{{/if}});
 			}
 		}
 		const nbItemRows = Math.max($("#equipment-col-left").children().length, $("#equipment-col-right").children().length);
@@ -489,6 +499,12 @@
 			onResize();
 		}, 500));
 
+		{{#if zhTooltips}}
+		window.zhItemTooltip = { base: "{{websiteRoot}}/item/", delay: 150 };
+		$("<script>")
+			.attr("src", "{{websiteRoot}}/js/zh-item-tooltip.js")
+			.appendTo("body");
+		{{/if}}
 		$("<script>")
 			.attr("src", "{{aowow}}/static/widgets/power.js")
 			.appendTo("body");

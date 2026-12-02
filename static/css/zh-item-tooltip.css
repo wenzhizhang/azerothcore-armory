@@ -1,0 +1,67 @@
+#zh-item-tooltip {
+	position: fixed;
+	display: none;
+	z-index: 1000;
+	max-width: 340px;
+	padding: 8px 10px;
+	border: 1px solid #000;
+	border-radius: 3px;
+	background: rgba(12, 12, 20, 0.96);
+	box-shadow: 0 0 12px rgba(0, 0, 0, 0.85);
+	color: #fff;
+	font-size: 12px;
+	line-height: 1.5;
+	pointer-events: none;
+}
+
+#zh-item-tooltip .zh-name {
+	font-weight: 700;
+}
+
+#zh-item-tooltip .zh-name.q0 {
+	color: #9d9d9d;
+}
+#zh-item-tooltip .zh-name.q1 {
+	color: #fff;
+}
+#zh-item-tooltip .zh-name.q2 {
+	color: #1eff00;
+}
+#zh-item-tooltip .zh-name.q3 {
+	color: #0070dd;
+}
+#zh-item-tooltip .zh-name.q4 {
+	color: #a335ee;
+}
+#zh-item-tooltip .zh-name.q5 {
+	color: #ff8000;
+}
+#zh-item-tooltip .zh-name.q6 {
+	color: #e6cc80;
+}
+
+#zh-item-tooltip .zh-socket,
+#zh-item-tooltip .zh-enchant {
+	color: #ffd100;
+}
+
+#zh-item-tooltip .zh-spell {
+	color: #ff8000;
+}
+
+#zh-item-tooltip .zh-set {
+	color: #00ff00;
+}
+
+#zh-item-tooltip .zh-setbonus {
+	color: #ff8000;
+}
+
+#zh-item-tooltip .zh-flavor {
+	color: #aaa;
+	font-style: italic;
+}
+
+#zh-item-tooltip .zh-meta {
+	color: #9d9d9d;
+}

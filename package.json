@@ -11,6 +11,7 @@
 		"lint": "eslint src/",
 		"prettier": "prettier . -w",
 		"fetchdata": "node build/tools/fetchdata.js",
+		"extractzh": "node build/tools/extractZhDbc.js",
 		"cleardata": "rimraf data/bone data/meta data/mo3 data/textures"
 	},
 	"author": "https://github.com/r-o-b-o-t-o",

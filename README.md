@@ -192,6 +192,7 @@ Other useful npm scripts:
 * `npm run clean`: cleans the build directory
 * `npm run watch`: watches for changes and rebuilds automatically, useful for development
 * `npm run cleardata`: clears the data downloaded for the 3D model viewer
+* `npm run extractzh`: extracts Chinese item and spell text from a 3.3.5a Chinese client's DBC directory, see [Localization](#localization)
 
 ### Localization
 
@@ -204,6 +205,22 @@ What gets translated:
 * The interface itself (navigation, character header, equipment slot names, table headers, error pages, DataTables) comes from the dictionary in [`src/armory/i18n.ts`](src/armory/i18n.ts).
 * Item names are looked up in the `item_template_locale` table of your world database, preferring `zhCN`, then `zhTW`, then the English `item_template.name`. Those locale rows are part of the AzerothCore WotLK database dumps; without them the equipment list simply shows English names.
 * Spell, talent and achievement names stay English: they are read from DBC-derived data, which has no Chinese strings in a 3.3.5 database.
+
+#### Chinese item tooltips
+
+By default the tooltips come from the aowow widget, which is English-only. In Chinese mode the armory can render its own item tooltips instead (name with its random property, type, armor/damage, applied enchantment, requirements, stats, durability, sockets, set and set bonuses, use/equip effects, flavor text, item level and bonding), fully in 简体中文.
+
+This needs the localized strings from a 3.3.5a Chinese client, which are not part of the database:
+
+```sh
+npm run build
+npm run extractzh -- --dbc "path/to/World of Warcraft 3.3.5a CN/dbc"
+```
+
+* The JSON files land in `data/i18n-zh/`, which is gitignored: they come from a game client, so keep them local and do not publish them.
+* Restart the armory afterwards. Without those files everything falls back to the aowow tooltips, with a warning in the log.
+* Only item links on the character page opt out of the aowow widget, through `data-disable-wowhead-tooltip="true"`; spell links (talents, mounts) keep using it.
+* Known gaps: bonuses that the client scales with level (`+$i` in a random suffix) and a minority of spell descriptions with client-only tokens are dropped line by line rather than shown unresolved.
 
 ### With Docker
 
@@ -279,6 +296,7 @@ This repository is used in production over at [ChromieCraft](https://www.chromie
 - [X] Character page
 	- [X] Online/offline status
 	- [X] Equipment with tooltips
+	- [X] Fully Chinese equipment tooltips, when the client DBC text was extracted
 	- [X] Equipment list with localized item names
 	- [X] Professions with skill values, read from `character_skills`
 	- [X] 3D model, including mounts and [transmogrifications](https://github.com/azerothcore/mod-transmog)
@@ -310,6 +328,7 @@ See the [open issues](https://github.com/r-o-b-o-t-o/azerothcore-armory/issues) 
 Compared to [upstream][github-armory], this fork adds:
 
 * **Localization** (English / 简体中文) on every page, including the DataTables controls. See [Localization](#localization).
+* **Chinese item tooltips** rendered by the armory itself from the DBC text of a Chinese 3.3.5a client, replacing the English AoWoW widget on the character page. See [Chinese item tooltips](#chinese-item-tooltips).
 * **Professions panel** on the character page, built from `character_skills`. The skill ids follow the `Skills` enum of the core, the icons are checked against the AoWoW icon archive, and skills without a known icon are rendered as text only.
 * **Equipment list** on the character page, ordered by the core's `EquipmentSlots` enum, using WoW's item quality colors and item names localized through `item_template_locale`.
 * **Self-hosted front-end assets**: jQuery, DataTables and its Responsive extension are served from `static/js`, `static/css` and `static/img` instead of a CDN, so the site makes no external requests except for the icons, tooltips and item links that point at `aowowUrl`.

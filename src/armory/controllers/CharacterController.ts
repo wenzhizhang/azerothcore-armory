@@ -37,6 +37,7 @@ interface IEquipmentData {
 	transmog?: number;
 	icon?: number;
 	gems?: number[];
+	tipParams?: string;
 }
 
 interface ICustomizationOption {
@@ -72,6 +73,15 @@ interface IArenaTeam {
 	borderStyle: number;
 	borderColor: number;
 	emblem?: IEmblem;
+}
+
+interface IEquipmentListRow {
+	slot: number;
+	slotName: string;
+	itemEntry: number;
+	quality: number;
+	name: string;
+	tipParams: string;
 }
 
 const ItemClassGem = 3;
@@ -181,6 +191,7 @@ export class CharacterController {
 			row.icon = this.itemIcons[row.itemEntry];
 			row.gems = this.getGemsFromEnchantments(row.enchantments as string);
 			row.enchantments = this.filterEnchantments(row.itemEntry, row.enchantments as string);
+			row.tipParams = CharacterController.tooltipParams(row);
 			return row;
 		});
 		const lang = CharacterController.language(res);
@@ -190,7 +201,7 @@ export class CharacterController {
 			equipment.map((row) => row.itemEntry),
 			lang,
 		);
-		const equipmentList = equipment
+		const equipmentList: IEquipmentListRow[] = equipment
 			.slice()
 			.sort((a, b) => a.slot - b.slot)
 			.map((row) => ({
@@ -199,12 +210,14 @@ export class CharacterController {
 				itemEntry: row.itemEntry,
 				quality: row.quality,
 				name: itemNames[row.itemEntry] ?? `#${row.itemEntry}`,
+				tipParams: row.tipParams,
 			}));
 		const transmogs: number[][] = this.armory.config.transmogModule ? [] : undefined;
 		const characterModelItems = await this.getModelViewerItems(equipmentData, charData.class, transmogs);
 
 		res.render("character.hbs", {
 			title: `${I18n.translate("site.name", lang)} - ${charData.name}`,
+			zhTooltips: lang === "zh" && this.armory.zhItemText.isReady(),
 			...this.makeSharedDataObject(realm, charData, lang),
 			contentPath: this.armory.config.useZamCdn ? "https://wow.zamimg.com/modelviewer/live/" : this.armory.config.websiteRoot + "/data/",
 			data: {
@@ -223,6 +236,26 @@ export class CharacterController {
 		});
 
 		this.armory.gc();
+	}
+
+	public async itemData(req: express.Request, res: express.Response, next: express.NextFunction): Promise<void> {
+		if (!this.armory.zhItemText.isReady()) {
+			return next(404);
+		}
+
+		const entry = parseInt(req.params.entry) || -1;
+		const tooltip = await this.armory.zhItemTooltip.build(entry, {
+			randomPropertyId: parseInt(req.query.rand as string) || 0,
+			enchantmentIds: String(req.query.ench ?? "")
+				.split(",")
+				.map((id) => parseInt(id) || 0)
+				.filter((id) => id > 0),
+		});
+		if (tooltip === null) {
+			return next(404);
+		}
+
+		res.json(tooltip);
 	}
 
 	public async talents(req: express.Request, res: express.Response, next: express.NextFunction): Promise<void> {
@@ -330,6 +363,19 @@ export class CharacterController {
 
 	private static language(res: express.Response): Language {
 		return (res.locals.lang as Language) ?? "en";
+	}
+
+	private static tooltipParams(row: IEquipmentData): string {
+		const params = [];
+		if (row.randomPropertyId > 0) {
+			params.push(`rand=${row.randomPropertyId}`);
+		}
+		const enchants = (row.enchantments as number[]).filter((id) => id > 0);
+		if (enchants.length > 0) {
+			params.push(`ench=${enchants.join(",")}`);
+		}
+
+		return params.join("&");
 	}
 
 	private makeSharedDataObject(realm: IRealmConfig, charData: ICharacterData, lang: Language) {

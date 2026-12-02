@@ -9,8 +9,10 @@ import { engine as handlebarsEngine } from "express-handlebars";
 
 import { Config, IRealmConfig } from "./Config";
 import { I18n, Language } from "./i18n";
+import { ZhItemTooltip } from "./ZhItemTooltip";
 import { DbcManager } from "./data/DbcReader";
 import { CharacterCustomization } from "./data/CharacterCustomization";
+import { ZhItemText } from "./data/ZhItemText";
 import { IndexController } from "./controllers/IndexController";
 import { CharacterController } from "./controllers/CharacterController";
 import { GuildController } from "./controllers/GuildController";
@@ -19,6 +21,8 @@ import { ArenaController } from "./controllers/ArenaController";
 export class Armory {
 	public characterCustomization: CharacterCustomization;
 	public dbc: DbcManager;
+	public zhItemText: ZhItemText;
+	public zhItemTooltip: ZhItemTooltip;
 	public config: Config;
 	public worldDb: Pool;
 	public logger: winston.Logger;
@@ -77,6 +81,9 @@ export class Armory {
 		for (const realm of this.config.realms) {
 			this.charsDbs[realm.name.toLowerCase()] = createPool(realm.charactersDatabase);
 		}
+
+		this.zhItemText = ZhItemText.load(this.logger);
+		this.zhItemTooltip = new ZhItemTooltip(this.zhItemText, this.worldDb, this.config.dbQueryTimeout);
 
 		this.logger.info("Starting server...");
 
@@ -169,6 +176,7 @@ export class Armory {
 		app.get("/character/:realm/:name/achievements", this.wrapRoute(charsController.achievements.bind(charsController)));
 		app.get("/character/:realm/:character/achievements/data", this.wrapRoute(charsController.achievementsData.bind(charsController)));
 		app.get("/character/:realm/:name/pvp", this.wrapRoute(charsController.pvp.bind(charsController)));
+		app.get("/item/:entry/data", this.wrapRoute(charsController.itemData.bind(charsController)));
 
 		const guildsController = new GuildController(this);
 		app.get("/guild/:realm/:name", this.wrapRoute(guildsController.guild.bind(guildsController)));
