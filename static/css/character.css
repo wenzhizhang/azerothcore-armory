@@ -8,7 +8,13 @@
 	justify-content: center;
 }
 
-#model-container {
+/* The render area and the panels under it share one width, so the page reads as a single centered column.
+   Attribute selectors because the two viewer ids start with a digit, which plain CSS ids cannot. */
+#model-container,
+[id="3d-viewer-toggle"],
+[id="3d-viewer-options"],
+#equipment-list,
+#professions {
 	max-width: 760px;
 	margin-left: auto;
 	margin-right: auto;

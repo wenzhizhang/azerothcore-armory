@@ -24,7 +24,7 @@
 <span data-icon-size="large" class="icon-size is-hidden-mobile"></span>
 <span data-icon-size="medium" class="icon-size is-hidden-tablet"></span>
 
-<div class="columns">
+<div class="columns" id="3d-viewer-toggle">
 	<div class="column">
 		<label class="checkbox">
 			<input id="cb-enable-3d-viewer" type="checkbox">
@@ -223,12 +223,6 @@
 
 			viewer?.destroy();
 			viewer = new ZamModelViewer(characterModel);
-			const isLoadedInterval = setInterval(() => {
-				if (viewer.method("isLoaded")) {
-					clearInterval(isLoadedInterval);
-					setBackground("background.png");
-				}
-			}, 100);
 		}
 
 		function setSlotVisible(slot, visible) {
@@ -374,19 +368,6 @@
 
 			characterModel.mount.id = mountId;
 			createViewer();
-		}
-
-		function setBackground(file) {
-			if (!viewer) {
-				return;
-			}
-
-			const originalContentPath = viewer.options.contentPath;
-			viewer.options.contentPath = "{{websiteRoot}}/data/";
-			viewer.options.background = file;
-			viewer.renderer.loadBackground();
-			viewer.options.contentPath = originalContentPath;
-			viewer.options.background = undefined;
 		}
 
 		if (charData.mounts.length === 0) {
