@@ -15,7 +15,7 @@
 
 <div class="columns">
 	<div class="column has-text-centered title is-size-3">
-		<span>Achievement Points:</span>
+		<span>{{__ "ach.points"}}:</span>
 		<span id="total-points"></span>
 		<img id="total-points-icon" src="{{websiteRoot}}/img/UI-Achievement-TinyShield.png">
 	</div>
@@ -29,7 +29,7 @@
 	</div>
 
 	<div class="column is-full-tablet-only">
-		<div class="has-text-centered summary title is-size-4">Recent Achievements</div>
+		<div class="has-text-centered summary title is-size-4">{{__ "ach.recent"}}</div>
 
 		<table id="achievements">
 			<tr id="achievement-template" class="achievement">
@@ -57,7 +57,7 @@
 	</div>
 
 	<div class="column summary is-two-fifths-desktop is-full-tablet">
-		<div class="has-text-centered title is-size-4">Progress Overview</div>
+		<div class="has-text-centered title is-size-4">{{__ "ach.progress"}}</div>
 		<div id="progress-bars">
 			<div id="progress-template" class="column">
 				<span class="title is-size-5"></span>&emsp;<span class="value"></span>
@@ -210,7 +210,7 @@
 			makeProgressBarRow([{ ...findProgress(97) }, { ...findProgress(95) }]);
 			makeProgressBarRow([{ ...findProgress(168) }, { ...findProgress(169) }]);
 			makeProgressBarRow([{ ...findProgress(201) }, { ...findProgress(155) }]);
-			const $totalRow = makeProgressBarRow([{ name: "Achievements Earned", earned: totalAchievementsEarned, total: totalAchievements }]);
+			const $totalRow = makeProgressBarRow([{ name: "{{__ 'ach.earned'}}", earned: totalAchievementsEarned, total: totalAchievements }]);
 			$totalRow.prependTo($("#progress-bars")); // Move the total bar to the top
 		}
 
@@ -219,7 +219,7 @@
 
 			const $summaryLink = $("<a>")
 				.attr("href", "#")
-				.text("Summary")
+				.text("{{__ 'ach.summary'}}")
 				.on("click", openSummary)
 				.appendTo($("#categories"));
 

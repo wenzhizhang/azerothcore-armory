@@ -3,6 +3,8 @@ import { RowDataPacket } from "mysql2/promise";
 
 import { Armory } from "../Armory";
 import { IRealmConfig } from "../Config";
+import { I18n, Language } from "../i18n";
+import { getProfessions, ISkillRow } from "../Skills";
 import { IEmblem, Utils } from "../Utils";
 import { IAchievement as IAchievementDbc } from "../data/DbcReader";
 
@@ -74,31 +76,6 @@ interface IArenaTeam {
 
 const ItemClassGem = 3;
 const SpellMechanicMounted = 21;
-const RaceDisplayName = {
-	1: "Human",
-	2: "Orc",
-	3: "Dwarf",
-	4: "Night Elf",
-	5: "Undead",
-	6: "Tauren",
-	7: "Gnome",
-	8: "Troll",
-	10: "Blood Elf",
-	11: "Draenei",
-};
-const ClassDisplayName = {
-	1: "Warrior",
-	2: "Paladin",
-	3: "Hunter",
-	4: "Rogue",
-	5: "Priest",
-	6: "Death Knight",
-	7: "Shaman",
-	8: "Mage",
-	9: "Warlock",
-	11: "Druid",
-};
-
 export class CharacterController {
 	private armory: Armory;
 	private itemInventoryTypes: { [key: number]: number };
@@ -206,13 +183,29 @@ export class CharacterController {
 			row.enchantments = this.filterEnchantments(row.itemEntry, row.enchantments as string);
 			return row;
 		});
+		const lang = CharacterController.language(res);
 		const mounts = await this.getMounts(realmName, charData.guid);
+		const professions = getProfessions(await this.getSkills(realmName, charData.guid), lang);
+		const itemNames = await this.getItemNames(
+			equipment.map((row) => row.itemEntry),
+			lang,
+		);
+		const equipmentList = equipment
+			.slice()
+			.sort((a, b) => a.slot - b.slot)
+			.map((row) => ({
+				slot: row.slot,
+				slotName: I18n.translate(`slot.${row.slot}`, lang),
+				itemEntry: row.itemEntry,
+				quality: row.quality,
+				name: itemNames[row.itemEntry] ?? `#${row.itemEntry}`,
+			}));
 		const transmogs: number[][] = this.armory.config.transmogModule ? [] : undefined;
 		const characterModelItems = await this.getModelViewerItems(equipmentData, charData.class, transmogs);
 
 		res.render("character.hbs", {
-			title: `Armory - ${charData.name}`,
-			...this.makeSharedDataObject(realm, charData),
+			title: `${I18n.translate("site.name", lang)} - ${charData.name}`,
+			...this.makeSharedDataObject(realm, charData, lang),
 			contentPath: this.armory.config.useZamCdn ? "https://wow.zamimg.com/modelviewer/live/" : this.armory.config.websiteRoot + "/data/",
 			data: {
 				race: charData.race,
@@ -223,7 +216,9 @@ export class CharacterController {
 				characterModelTransmogs: transmogs,
 				customizationOptions: customization,
 				equipment,
+				equipmentList,
 				mounts,
+				professions,
 			},
 		});
 
@@ -246,9 +241,11 @@ export class CharacterController {
 			return next(404);
 		}
 
+		const lang = CharacterController.language(res);
+
 		res.render("character-talents.hbs", {
-			title: `Armory - ${charData.name} - Talents`,
-			...this.makeSharedDataObject(realm, charData),
+			title: `${I18n.translate("site.name", lang)} - ${charData.name} - ${I18n.translate("nav.talents", lang)}`,
+			...this.makeSharedDataObject(realm, charData, CharacterController.language(res)),
 			data: {
 				talents: await this.getTalents(realm.name, charData.guid),
 				trees: await this.getTalentTrees(charData.class),
@@ -273,9 +270,11 @@ export class CharacterController {
 			return next(404);
 		}
 
+		const lang = CharacterController.language(res);
+
 		res.render("character-achievements.hbs", {
-			title: `Armory - ${charData.name} - Achievements`,
-			...this.makeSharedDataObject(realm, charData),
+			title: `${I18n.translate("site.name", lang)} - ${charData.name} - ${I18n.translate("nav.achievements", lang)}`,
+			...this.makeSharedDataObject(realm, charData, CharacterController.language(res)),
 		});
 	}
 
@@ -317,23 +316,30 @@ export class CharacterController {
 			return next(404);
 		}
 
+		const lang = CharacterController.language(res);
+
 		res.render("character-pvp.hbs", {
-			title: `Armory - ${charData.name} - PvP`,
+			title: `${I18n.translate("site.name", lang)} - ${charData.name} - ${I18n.translate("nav.pvp", lang)}`,
 			realm: realm.name,
-			...this.makeSharedDataObject(realm, charData),
+			...this.makeSharedDataObject(realm, charData, CharacterController.language(res)),
 			faction: Utils.getFactionFromRaceId(charData.race),
 			kills: await this.getPvpKills(realm.name, charData.guid),
 			arenaTeams: await this.getArenaTeams(realm.name, charData.guid),
 		});
 	}
 
-	private makeSharedDataObject(realm: IRealmConfig, charData: ICharacterData) {
+	private static language(res: express.Response): Language {
+		return (res.locals.lang as Language) ?? "en";
+	}
+
+	private makeSharedDataObject(realm: IRealmConfig, charData: ICharacterData, lang: Language) {
 		return {
+			lang,
 			realm: realm.name,
 			name: charData.name,
 			guid: charData.guid,
-			race: RaceDisplayName[charData.race],
-			class: ClassDisplayName[charData.class],
+			race: I18n.raceName(charData.race, lang),
+			class: I18n.className(charData.class, lang),
 			level: charData.level,
 			online: charData.online === 1,
 			guild: charData.guild,
@@ -418,6 +424,61 @@ export class CharacterController {
 		});
 
 		return (rows as RowDataPacket[]).map((row) => this.mountBySpellId[row.spell]).filter((m) => m !== undefined);
+	}
+
+	private async getSkills(realm: string, charGuid: number): Promise<ISkillRow[]> {
+		const [rows] = await this.armory.getCharactersDb(realm).query({
+			sql: `
+				SELECT skill, value, \`max\`
+				FROM character_skills
+				WHERE guid = ?
+			`,
+			values: [charGuid],
+			timeout: this.armory.config.dbQueryTimeout,
+		});
+
+		return rows as RowDataPacket[] as ISkillRow[];
+	}
+
+	private async getItemNames(itemEntries: number[], lang: Language): Promise<{ [entry: number]: string }> {
+		const names: { [entry: number]: string } = {};
+		if (itemEntries.length === 0) {
+			return names;
+		}
+
+		const [rows] = await this.armory.worldDb.query({
+			sql: "SELECT entry, name FROM item_template WHERE entry IN (?)",
+			values: [itemEntries],
+			timeout: this.armory.config.dbQueryTimeout,
+		});
+		for (const row of rows as RowDataPacket[]) {
+			names[row.entry] = row.name;
+		}
+
+		if (lang === "zh") {
+			// zhCN does not cover every item, so fall back to zhTW and keep the English name when both are empty
+			const [localeRows] = await this.armory.worldDb.query({
+				sql: `
+					SELECT ID AS entry,
+						COALESCE(
+							MAX(CASE WHEN locale = 'zhCN' AND Name <> '' THEN Name END),
+							MAX(CASE WHEN locale = 'zhTW' AND Name <> '' THEN Name END)
+						) AS name
+					FROM item_template_locale
+					WHERE locale IN ('zhCN', 'zhTW') AND ID IN (?)
+					GROUP BY ID
+				`,
+				values: [itemEntries],
+				timeout: this.armory.config.dbQueryTimeout,
+			});
+			for (const row of localeRows as RowDataPacket[]) {
+				if (row.name !== null) {
+					names[row.entry] = row.name;
+				}
+			}
+		}
+
+		return names;
 	}
 
 	private async getModelViewerItems(equipmentData: IEquipmentData[], charClass: number, transmogOut?: number[][]): Promise<number[][]> {

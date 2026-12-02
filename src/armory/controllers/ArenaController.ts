@@ -4,6 +4,7 @@ import { RowDataPacket } from "mysql2";
 import { Armory } from "../Armory";
 import { IRealmConfig } from "../Config";
 import { IEmblem, Utils } from "../Utils";
+import { I18n, Language } from "../i18n";
 import { DataTablesSsp } from "../DataTablesSsp";
 
 interface ITeamMemberData {
@@ -62,8 +63,11 @@ export class ArenaController {
 			return next(404);
 		}
 
+		const lang = (res.locals.lang as Language) ?? "en";
+
 		res.render("arena-team.hbs", {
-			title: `Armory - ${teamData.name}`,
+			lang,
+			title: `${I18n.translate("site.name", lang)} - ${teamData.name}`,
 			realm: realm.name,
 			...teamData,
 		});

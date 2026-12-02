@@ -2,6 +2,7 @@ import * as express from "express";
 
 import { Utils } from "../Utils";
 import { Armory } from "../Armory";
+import { I18n, Language } from "../i18n";
 import { DataTablesSsp } from "../DataTablesSsp";
 
 export class IndexController {
@@ -12,9 +13,12 @@ export class IndexController {
 	}
 
 	public async index(req: express.Request, res: express.Response): Promise<void> {
+		const lang = (res.locals.lang as Language) ?? "en";
+
 		res.render("index.hbs", {
-			title: "Armory",
+			title: I18n.translate("site.name", lang),
 			realms: this.armory.config.realms.map((r) => r.name),
+			dtLanguage: I18n.dataTablesLanguage(lang),
 		});
 	}
 

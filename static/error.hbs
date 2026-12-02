@@ -4,13 +4,13 @@
 			<h1 class="title is-size-2">{{name}} ({{status}})</h1>
 			<p class="subtitle">{{description}}</p>
 			<p>
-				Request ID:
+				{{__ "error.requestId"}}:
 				<code>{{reqId}}</code>
 			</p>
 
 			<br>
-			<a class="button is-info" href="{{websiteRoot}}/">Back to Armory</a>
-			<a class="button is-info" href="{{websiteUrl}}" target="_parent">{{websiteName}} Homepage</a>
+			<a class="button is-info" href="{{websiteRoot}}/">{{__ "nav.back"}}</a>
+			<a class="button is-info" href="{{websiteUrl}}" target="_parent">{{__ "error.homepage" websiteName=websiteName}}</a>
 		</div>
 	</div>
 </div>

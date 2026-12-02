@@ -25,7 +25,7 @@
 	<div class="column">
 		<label class="checkbox">
 			<input id="cb-enable-3d-viewer" type="checkbox">
-			Enable 3D viewer
+			{{__ "char.enable3d"}}
 		</label>
 	</div>
 </div>
@@ -34,30 +34,30 @@
 	<div class="column is-one-quarter">
 		<label class="checkbox">
 			<input id="cb-hide-helmet" type="checkbox">
-			Hide helmet
+			{{__ "char.hideHelmet"}}
 		</label>
 		<br>
 
 		<label class="checkbox">
 			<input id="cb-hide-cloak" type="checkbox">
-			Hide cloak
+			{{__ "char.hideCloak"}}
 		</label>
 		<br>
 
 		<label class="checkbox">
 			<input id="cb-hide-tabard" type="checkbox">
-			Hide tabard
+			{{__ "char.hideTabard"}}
 		</label>
 		<br>
 
 		<label id="lbl-hide-transmogs" class="checkbox">
 			<input id="cb-hide-transmogs" type="checkbox">
-			Hide transmogrifications
+			{{__ "char.hideTransmogs"}}
 		</label>
 	</div>
 
 	<div id="list-transmogs-container" class="column is-one-quarter">
-		<button id="btn-transmogs" class="button is-primary">Transmogrifications</button>
+		<button id="btn-transmogs" class="button is-primary">{{__ "char.transmogs"}}</button>
 
 		<div id="list-transmogs" class="box" style="display: none;">
 			<ul></ul>
@@ -65,7 +65,7 @@
 	</div>
 
 	<div id="mounts-container" class="column">
-		<button id="btn-mounts" class="button is-primary">Mounts</button>
+		<button id="btn-mounts" class="button is-primary">{{__ "char.mounts"}}</button>
 
 		<div id="mount-template" class="iconmedium no-link-text">
 			<div class="icon"></div>
@@ -75,6 +75,42 @@
 		<div id="mounts" class="box" style="display: none;"></div>
 	</div>
 </div>
+
+{{#if data.equipmentList.length}}
+<div class="box" id="equipment-list">
+	<h2 class="title is-size-5">{{__ "char.equipment"}}</h2>
+
+	<div class="equipment-grid">
+		{{#each data.equipmentList}}
+		<div class="equipment-row">
+			<span class="equipment-slot">{{slotName}}</span>
+			<a class="equipment-name q{{quality}}" href="{{@root.aowow}}/?item={{itemEntry}}">{{name}}</a>
+		</div>
+		{{/each}}
+	</div>
+</div>
+{{/if}}
+
+{{#if data.professions.length}}
+<div class="box" id="professions">
+	<h2 class="title is-size-5">{{__ "char.professions"}}</h2>
+
+	<div class="profession-grid">
+		{{#each data.professions}}
+		<div class="profession-col">
+			<div class="profession">
+				{{#if icon}}
+				<img class="profession-icon" src="{{@root.aowow}}/static/images/wow/icons/medium/{{icon}}.jpg" alt="">
+				{{/if}}
+				<span class="profession-name">{{name}}</span>
+				<span class="profession-value">{{value}}/{{max}}</span>
+			</div>
+			<progress class="progress is-small is-info" value="{{value}}" max="{{max}}">{{value}}</progress>
+		</div>
+		{{/each}}
+	</div>
+</div>
+{{/if}}
 
 <div id="item-slot-template" class="item-slot no-link-text">
 	<div class="inventory-slot"></div>

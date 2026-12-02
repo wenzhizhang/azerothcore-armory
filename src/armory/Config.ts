@@ -3,6 +3,8 @@ const fsp = fs.promises;
 
 import * as winston from "winston";
 
+import { Language } from "./i18n";
+
 export interface IDatabaseConfig {
 	host: string;
 	port: number;
@@ -24,6 +26,7 @@ export interface IIframeModeConfig {
 }
 
 export class Config {
+	public listenPort: number;
 	public aowowUrl: string;
 	public websiteUrl: string;
 	public websiteName: string;
@@ -33,6 +36,7 @@ export class Config {
 	public hideGameMasters: boolean;
 	public transmogModule: boolean;
 	public useZamCdn: boolean;
+	public defaultLanguage: Language;
 	public realms: IRealmConfig[];
 	public worldDatabase: IDatabaseConfig;
 	public dbQueryTimeout: number;

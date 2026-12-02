@@ -15,27 +15,27 @@
 	<div class="info">
 		<div class="team-name is-size-3">{{name}}</div>
 		<div class="is-size-5">
-			{{type}}v{{type}} Team, {{realm}}
+			{{__ "arena.team" type=type realm=realm}}
 		</div>
 	</div>
 </div>
 
 <br>
 
-<div class="is-size-5">Rating: {{rating}}</div>
+<div class="is-size-5">{{__ "arena.rating" }}: {{rating}}</div>
 <table id="stats">
 	<thead>
 		<tr>
 			<th></th>
-			<th>Games</th>
-			<th>Wins</th>
-			<th>Losses</th>
-			<th>Win Rate</th>
+			<th>{{__ "arena.games"}}</th>
+			<th>{{__ "arena.wins"}}</th>
+			<th>{{__ "arena.losses"}}</th>
+			<th>{{__ "arena.winRate"}}</th>
 		</tr>
 	</thead>
 	<tbody>
 		<tr>
-			<td>Week</td>
+			<td>{{__ "arena.week"}}</td>
 			<td>{{weekGames}}</td>
 			<td>{{weekWins}}</td>
 			<td>{{subtract weekGames weekWins}}</td>
@@ -46,7 +46,7 @@
 			</td>
 		</tr>
 		<tr>
-			<td>Season</td>
+			<td>{{__ "arena.season"}}</td>
 			<td>{{seasonGames}}</td>
 			<td>{{seasonWins}}</td>
 			<td>{{subtract seasonGames seasonWins}}</td>
@@ -60,19 +60,19 @@
 </table>
 
 <br>
-<div class="is-size-5">Members:</div>
+<div class="is-size-5">{{__ "arena.members" }}:</div>
 <table id="members" class="stripe hover row-border">
 	<thead>
 		<tr>
-			<th>Name</th>
-			<th>Class</th>
-			<th>Race</th>
-			<th>Week Wins</th>
-			<th>Week Losses</th>
-			<th>Season Wins</th>
-			<th>Season Losses</th>
-			<th>Rating</th>
-			<th>Online</th>
+			<th>{{__ "index.col.name"}}</th>
+			<th>{{__ "index.col.class"}}</th>
+			<th>{{__ "index.col.race"}}</th>
+			<th>{{__ "arena.weekWins"}}</th>
+			<th>{{__ "arena.weekLosses"}}</th>
+			<th>{{__ "arena.seasonWins"}}</th>
+			<th>{{__ "arena.seasonLosses"}}</th>
+			<th>{{__ "arena.rating"}}</th>
+			<th>{{__ "index.col.online"}}</th>
 		</tr>
 	</thead>
 	<tbody>

@@ -1,10 +1,10 @@
-<a href="{{websiteRoot}}/">Back to Armory</a>
+<a href="{{websiteRoot}}/">{{__ "nav.back"}}</a>
 <br><br>
 
-<a href="{{websiteRoot}}/character/{{realm}}/{{name}}">Character</a>&emsp;
-<a href="{{websiteRoot}}/character/{{realm}}/{{name}}/talents">Talents</a>&emsp;
-<a href="{{websiteRoot}}/character/{{realm}}/{{name}}/achievements">Achievements</a>&emsp;
-<a href="{{websiteRoot}}/character/{{realm}}/{{name}}/pvp">PvP</a>&emsp;
+<a href="{{websiteRoot}}/character/{{realm}}/{{name}}">{{__ "nav.character"}}</a>&emsp;
+<a href="{{websiteRoot}}/character/{{realm}}/{{name}}/talents">{{__ "nav.talents"}}</a>&emsp;
+<a href="{{websiteRoot}}/character/{{realm}}/{{name}}/achievements">{{__ "nav.achievements"}}</a>&emsp;
+<a href="{{websiteRoot}}/character/{{realm}}/{{name}}/pvp">{{__ "nav.pvp"}}</a>&emsp;
 <br>
 <br>
 
@@ -13,16 +13,14 @@
 <a class="guild-name title is-size-4" href="{{websiteRoot}}/guild/{{realm}}/{{guild}}">&lt;{{guild}}&gt;</a>
 {{/if}}
 <div class="is-size-5">
-	Level <span class="char-level">{{level}}</span>
-	<span class="char-race">{{race}}</span>
-	<span class="char-class">{{class}}</span>
+	{{__ "char.line" level=level race=race class=class}}
 </div>
 <div class="char-realm">{{realm}}</div>
 <div>
 	{{#if online}}
-	Online 🟢
+	{{__ "char.online"}} 🟢
 	{{else}}
-	Offline 🔴
+	{{__ "char.offline"}} 🔴
 	{{/if}}
 </div>
 

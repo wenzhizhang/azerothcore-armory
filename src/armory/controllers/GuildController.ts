@@ -6,6 +6,7 @@ import { Armory } from "../Armory";
 import { IRealmConfig } from "../Config";
 import { DataTablesSsp } from "../DataTablesSsp";
 import { Utils, IEmblem, EFaction } from "../Utils";
+import { I18n, Language } from "../i18n";
 
 interface IGuildRank {
 	id: number;
@@ -44,8 +45,12 @@ export class GuildController {
 			return next(404);
 		}
 
+		const lang = (res.locals.lang as Language) ?? "en";
+
 		res.render("guild.hbs", {
-			title: `Armory - ${guildName}`,
+			lang,
+			title: `${I18n.translate("site.name", lang)} - ${guildName}`,
+			dtLanguage: I18n.dataTablesLanguage(lang),
 			realm: realm.name,
 			...guildData,
 		});

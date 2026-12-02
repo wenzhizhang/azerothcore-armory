@@ -14,8 +14,8 @@
 	<script type="application/javascript">
 		const handlebarsData = {{{JSONstringify locals}}};
 	</script>
-	<script type="application/javascript" src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-	<script type="application/javascript" src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.1/dist/js.cookie.min.js"></script>
+	<script type="application/javascript" src="{{websiteRoot}}/js/jquery.min.js"></script>
+	<script type="application/javascript" src="{{websiteRoot}}/js/js.cookie.min.js"></script>
 
 	{{#if iframeMode.enabled}}
 	<script type="application/javascript">
@@ -34,6 +34,7 @@
 	{{/if}}
 
 	<section class="section">
+		<nav class="lang-switch"><a href="?lang={{#if (is lang "zh")}}en{{else}}zh{{/if}}">{{__ "lang.other"}}</a></nav>
 		{{{ body }}}
 	</section>
 </body>

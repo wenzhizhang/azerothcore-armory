@@ -33,3 +33,95 @@
 #lbl-hide-transmogs {
 	display: none;
 }
+
+#professions .profession-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+	column-gap: 1.25rem;
+	row-gap: 0.6rem;
+}
+
+#professions .profession {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 2px;
+}
+
+#professions .profession-icon {
+	width: 24px;
+	height: 24px;
+	flex: 0 0 auto;
+}
+
+#professions .profession-name {
+	flex: 1 1 auto;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#professions .profession-value {
+	flex: 0 0 auto;
+	opacity: 0.75;
+}
+
+#professions .progress {
+	margin-bottom: 0;
+	height: 0.4rem;
+}
+
+#equipment-list .equipment-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+	column-gap: 1.5rem;
+	row-gap: 0.3rem;
+}
+
+#equipment-list .equipment-row {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+}
+
+#equipment-list .equipment-slot {
+	flex: 0 0 4rem;
+	font-size: 0.85rem;
+	opacity: 0.65;
+}
+
+#equipment-list .equipment-name {
+	flex: 1 1 auto;
+}
+
+#equipment-list a.q0 {
+	color: #9d9d9d;
+}
+
+#equipment-list a.q1 {
+	color: #fff;
+}
+
+#equipment-list a.q2 {
+	color: #1eff00;
+}
+
+#equipment-list a.q3 {
+	color: #0070dd;
+}
+
+#equipment-list a.q4 {
+	color: #a335ee;
+}
+
+#equipment-list a.q5 {
+	color: #ff8000;
+}
+
+#equipment-list a.q6 {
+	color: #e6cc80;
+}
+
+#equipment-list a.q7 {
+	color: #bf00ff;
+}

@@ -7,7 +7,7 @@
 {{> datatables}}
 {{> emblems}}
 
-<a href="{{websiteRoot}}/">Back to Armory</a>
+<a href="{{websiteRoot}}/">{{__ "nav.back"}}</a>
 <br><br>
 
 <div id="guild-header">
@@ -22,20 +22,20 @@
 		<div class="char-name title is-size-3">&lt;{{name}}&gt;</div>
 		<div class="is-size-5">
 			<div>
-				Guild Master: <a href="{{websiteRoot}}/character/{{realm}}/{{leader}}">{{leader}}</a>
+				{{__ "guild.master" }}: <a href="{{websiteRoot}}/character/{{realm}}/{{leader}}">{{leader}}</a>
 			</div>
 			<div>
-				{{membersCount}} members
+				{{__ "guild.members" count=membersCount}}
 			</div>
 			{{#eq faction 1}}
 			<div class="faction">
 				<img class="logo" src="{{websiteRoot}}/img/PlusManz-Alliance.png">
-				<span>Alliance</span>
+				<span>{{__ "guild.faction.alliance" }}</span>
 			</div>
 			{{else}}
 			<div class="faction">
 				<img class="logo" src="{{websiteRoot}}/img/PlusManz-Horde.png">
-				<span>Horde</span>
+				<span>{{__ "guild.faction.horde" }}</span>
 			</div>
 			{{/eq}}
 		</div>
@@ -47,12 +47,12 @@
 <table id="members" class="stripe hover row-border">
 	<thead>
 		<tr>
-			<th>Name</th>
-			<th>Rank</th>
-			<th>Level</th>
-			<th>Class</th>
-			<th>Race</th>
-			<th>Online</th>
+			<th>{{__ "index.col.name"}}</th>
+			<th>{{__ "guild.col.rank"}}</th>
+			<th>{{__ "index.col.level"}}</th>
+			<th>{{__ "index.col.class"}}</th>
+			<th>{{__ "index.col.race"}}</th>
+			<th>{{__ "index.col.online"}}</th>
 		</tr>
 	</thead>
 	<tbody></tbody>
@@ -66,6 +66,7 @@
 			processing: true,
 			serverSide: true,
 			searchDelay: 800,
+			language: {{{JSONstringify dtLanguage}}},
 			ajax: {
 				url: `{{websiteRoot}}/guild/{{{realm}}}/{{id}}/members`,
 			},

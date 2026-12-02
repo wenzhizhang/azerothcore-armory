@@ -6,3 +6,10 @@ html {
 .char-name.title {
 	margin-bottom: 0px;
 }
+
+.lang-switch {
+	position: absolute;
+	top: 1rem;
+	right: 1.5rem;
+	font-size: 0.9rem;
+}

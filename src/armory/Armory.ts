@@ -8,6 +8,7 @@ import { Pool, createPool } from "mysql2/promise";
 import { engine as handlebarsEngine } from "express-handlebars";
 
 import { Config, IRealmConfig } from "./Config";
+import { I18n, Language } from "./i18n";
 import { DbcManager } from "./data/DbcReader";
 import { CharacterCustomization } from "./data/CharacterCustomization";
 import { IndexController } from "./controllers/IndexController";
@@ -61,10 +62,10 @@ export class Armory {
 
 	public async start(): Promise<void> {
 		const app: Express = express();
-		const listenPort = 48733;
 
 		this.logger.info("Loading config...");
 		this.config = await Config.load(this.logger);
+		const listenPort = this.config.listenPort ?? 48733;
 		this.logger.info("Loading data files...");
 		if (this.config.loadDbcs) {
 			await this.dbc.loadAllFiles();
@@ -101,6 +102,9 @@ export class Armory {
 				helpers: {
 					// eslint-disable-next-line @typescript-eslint/no-var-requires
 					...require("handlebars-helpers")(),
+					__(key: string, options: { hash: { [name: string]: string | number }; data: { root: { lang?: Language } } }) {
+						return I18n.translate(key, options.data.root.lang ?? "en", options.hash);
+					},
 				},
 			}),
 		);
@@ -132,6 +136,18 @@ export class Armory {
 				},
 			}),
 		);
+
+		app.use((req: express.Request, res: express.Response, next: express.NextFunction) => {
+			const requested = (req.query.lang as string | undefined)?.toLowerCase();
+			if (I18n.isLanguage(requested)) {
+				I18n.rememberLanguage(res, requested);
+				res.locals.lang = requested;
+			} else {
+				res.locals.lang =
+					I18n.getCookieLanguage(req) ?? (I18n.isLanguage(this.config.defaultLanguage) ? this.config.defaultLanguage : "en");
+			}
+			next();
+		});
 
 		app.use("/js", express.static("static/js"));
 		app.use("/css", express.static("static/css"));
@@ -176,7 +192,7 @@ export class Armory {
 				status = err;
 			}
 
-			res.status(status).render("error.hbs", this.getErrorViewData(status, req));
+			res.status(status).render("error.hbs", this.getErrorViewData(status, req, res));
 		});
 
 		app.use((req: express.Request, res: express.Response, next: express.NextFunction) => {
@@ -185,7 +201,7 @@ export class Armory {
 
 			// Respond with html page
 			if (req.accepts("html")) {
-				return res.render("error.hbs", this.getErrorViewData(404, req));
+				return res.render("error.hbs", this.getErrorViewData(404, req, res));
 			}
 
 			// Respond with json
@@ -253,11 +269,17 @@ export class Armory {
 		};
 	}
 
-	private getErrorViewData(status: number, req: express.Request) {
+	private getErrorViewData(status: number, req: express.Request, res: express.Response) {
+		const lang = (res.locals.lang as Language) ?? "en";
+		const nameKey = `error.${status}.name`;
+		const descriptionKey = `error.${status}.description`;
+		const name = I18n.translate(nameKey, lang);
+		const description = I18n.translate(descriptionKey, lang);
+
 		return {
 			status,
-			name: this.errorNames[status] || "An error occurred",
-			description: this.errorDescriptions[status] || "",
+			name: name === nameKey ? this.errorNames[status] ?? "An error occurred" : name,
+			description: description === descriptionKey ? this.errorDescriptions[status] ?? "" : description,
 			reqId: req.id,
 		};
 	}

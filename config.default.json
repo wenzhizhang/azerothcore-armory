@@ -1,4 +1,5 @@
 {
+	"listenPort": 48733,
 	"aowowUrl": "https://wowgaming.altervista.org/aowow",
 	"websiteUrl": "https://mywebsite.com",
 	"websiteName": "My Website",
@@ -11,6 +12,7 @@
 	"hideGameMasters": true,
 	"transmogModule": false,
 	"useZamCdn": false,
+	"defaultLanguage": "en",
 	"realms": [
 		{
 			"name": "AzerothCore",
