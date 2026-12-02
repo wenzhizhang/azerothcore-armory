@@ -8,6 +8,12 @@
 	justify-content: center;
 }
 
+#model-container {
+	max-width: 760px;
+	margin-left: auto;
+	margin-right: auto;
+}
+
 #equipment-col-left,
 #equipment-col-right {
 	display: flex;
@@ -15,7 +21,7 @@
 }
 
 #model {
-	max-width: 1000px;
+	max-width: 520px;
 }
 
 #model,

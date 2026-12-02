@@ -9,6 +9,9 @@ data/*
 !data/*.csv
 !data/*.png
 
+# Local background artwork, taken from the game client
+static/img/bg.jpg
+
 # Configuration
 config.json
 .env

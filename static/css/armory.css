@@ -3,6 +3,17 @@ html {
 	overflow-y: auto;
 }
 
+body {
+	/* The background fills the viewport and stays put while the content scrolls over it */
+	min-height: 100vh;
+	background-color: #202124;
+	background-image: linear-gradient(rgba(16, 18, 22, 0.6), rgba(16, 18, 22, 0.78)), url("../img/bg.jpg");
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: cover;
+	background-attachment: fixed, fixed;
+}
+
 .char-name.title {
 	margin-bottom: 0px;
 }

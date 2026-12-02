@@ -332,6 +332,7 @@ Compared to [upstream][github-armory], this fork adds:
 * **Professions panel** on the character page, built from `character_skills`. The skill ids follow the `Skills` enum of the core, the icons are checked against the AoWoW icon archive, and skills without a known icon are rendered as text only.
 * **Equipment list** on the character page, ordered by the core's `EquipmentSlots` enum, using WoW's item quality colors and item names localized through `item_template_locale`.
 * **Self-hosted front-end assets**: jQuery, DataTables and its Responsive extension are served from `static/js`, `static/css` and `static/img` instead of a CDN, so the site makes no external requests except for the icons, tooltips and item links that point at `aowowUrl`.
+* **Page background and narrower character block**: `static/img/bg.jpg` (gitignored, supply your own image) is drawn fixed and cover-sized behind the scrolling content, and the 3D model with its equipment slots is capped at 760px wide instead of filling the page. Without the file the plain dark background is used.
 * **`listenPort` configuration**, so several instances can run side by side.
 
 <!-- CONTRIBUTING -->
