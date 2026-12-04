@@ -149,6 +149,7 @@ I also noticed that such a tool was frequently requested in the AzerothCore Disc
 | `loadDbcs`                     | `ACORE_ARMORY_LOAD_DBCS`                           | Boolean                       | `true`                                     | Loads the DBC data from the `data` directory into memory when starting   up. It is highly recommended to set this to `true`. Only use `false` to keep   memory usage low, on a test server for example |
 | `hideGameMasters`              | `ACORE_ARMORY_HIDE_GAME_MASTERS`                   | Boolean                       | `true`                                     | Hides Game Master characters if set to `true`. They will not be found in   the search page, and their character pages will show a 404 error                                                            |
 | `transmogModule`               | `ACORE_ARMORY_TRANSMOG_MODULE`                     | Boolean                       | `false`                                    | Set this to `true` if your server uses the [transmogrification   module](https://github.com/azerothcore/mod-transmog) and you want to display   the transmogrified items on the 3D model               |
+| `challengeModesModule`         | `ACORE_ARMORY_CHALLENGE_MODES_MODULE`              | Boolean                       | `false`                                    | Set this to `true` if your server uses the [challenge modes    module](https://github.com/azerothcore/mod-challenge-modes) and you want to display which challenges a character took                                                     |
 | `useZamCdn`                    | `ACORE_ARMORY_USE_ZAM_CDN`                         | Boolean                       | `false`                                    | Set this to `true` to use the ZAM network CDN for the 3D model viewer   instead of the assets in your local `data` folder                                                                              |
 | `defaultLanguage`              | `ACORE_ARMORY_DEFAULT_LANGUAGE`                    | String                        | `"en"`                                     | The UI language used when the visitor has not chosen one yet. Either `"en"` or `"zh"`                                                  |
 | `realms`                       | `ACORE_ARMORY_REALMS__`...                         | Array of objects              |                                            | An array of realm configurations                                                                                                                                                                       |
@@ -293,6 +294,7 @@ This repository is used in production over at [ChromieCraft](https://www.chromie
 ## Features
 
 - [X] Characters list / search page
+	- [X] Challenge modes column with a filter, when the module is enabled
 - [X] Character page
 	- [X] Online/offline status
 	- [X] Equipment with tooltips
@@ -303,6 +305,7 @@ This repository is used in production over at [ChromieCraft](https://www.chromie
 	- [X] Talent trees, including glyphs and dual spec support
 	- [X] Achievements
 	- [X] PvP statistics, including arena teams
+	- [X] Challenge modes badges, when the [challenge modes module](https://github.com/azerothcore/mod-challenge-modes) is enabled
 	- [ ] Statistics (from the achievements panel in-game)
 	- [ ] Reputations
 	- [ ] Stats (from the character sheet, i.e. health, mana, etc)
@@ -333,6 +336,7 @@ Compared to [upstream][github-armory], this fork adds:
 * **Equipment list** on the character page, ordered by the core's `EquipmentSlots` enum, using WoW's item quality colors and item names localized through `item_template_locale`.
 * **Self-hosted front-end assets**: jQuery, DataTables and its Responsive extension are served from `static/js`, `static/css` and `static/img` instead of a CDN, so the site makes no external requests except for the icons, tooltips and item links that point at `aowowUrl`.
 * **Page background and narrower character block**: `static/img/bg.jpg` (gitignored, supply your own image) is drawn fixed and cover-sized behind the scrolling content, and the 3D model with its equipment slots is capped at 760px wide instead of filling the page. Without the file the plain dark background is used.
+* **Challenge modes display** for the [mod-challenge-modes](https://github.com/azerothcore/mod-challenge-modes) module: the badges shown under the character name on all four character tabs, and the filterable column on the search page, are read from `character_settings` where `source = 'mod-challenge-modes'`. The row holds one space separated number per setting, so the armory indexes it the same way the module's `ChallengeModeSettings` enum does. Names follow the in-game shrine gossip menu. Note that the module clears a flag once the character passes its `<Challenge>.DisableLevel`, and that reaching level 80 therefore retires the badge; nothing in the row records when a challenge started. Requires `EnablePlayerSettings = 1` in `worldserver.conf`. Enabling it on a server without the module is harmless: an empty `character_settings` table simply means every character shows no challenge, and if the table is missing altogether the armory logs a warning on startup and keeps the feature off instead of failing on every page.
 * **`listenPort` configuration**, so several instances can run side by side.
 
 <!-- CONTRIBUTING -->

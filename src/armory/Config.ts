@@ -35,6 +35,7 @@ export class Config {
 	public loadDbcs: boolean;
 	public hideGameMasters: boolean;
 	public transmogModule: boolean;
+	public challengeModesModule: boolean;
 	public useZamCdn: boolean;
 	public defaultLanguage: Language;
 	public realms: IRealmConfig[];

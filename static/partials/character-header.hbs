@@ -23,5 +23,16 @@
 	{{__ "char.offline"}} 🔴
 	{{/if}}
 </div>
+{{#if showChallengeModes}}
+<div class="challenge-modes">
+	<span class="challenge-modes-label">{{__ "challenge.label"}}</span>
+	{{#each challengeModes}}
+	<span class="challenge-badge challenge-badge-{{tone}}" title="{{rule}}">{{name}}</span>
+	{{/each}}
+	{{#unless challengeModes.length}}
+	<span class="challenge-badge challenge-badge-none">{{__ "challenge.none"}}</span>
+	{{/unless}}
+</div>
+{{/if}}
 
 <br>

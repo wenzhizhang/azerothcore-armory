@@ -8,6 +8,7 @@ import { Pool, createPool } from "mysql2/promise";
 import { engine as handlebarsEngine } from "express-handlebars";
 
 import { Config, IRealmConfig } from "./Config";
+import { checkChallengeSettingsTable } from "./ChallengeModes";
 import { I18n, Language } from "./i18n";
 import { ZhItemTooltip } from "./ZhItemTooltip";
 import { DbcManager } from "./data/DbcReader";
@@ -80,6 +81,19 @@ export class Armory {
 		this.worldDb = createPool(this.config.worldDatabase);
 		for (const realm of this.config.realms) {
 			this.charsDbs[realm.name.toLowerCase()] = createPool(realm.charactersDatabase);
+		}
+
+		if (this.config.challengeModesModule) {
+			for (const realm of this.config.realms) {
+				const problem = await checkChallengeSettingsTable(this.getCharactersDb(realm.name), this.config.dbQueryTimeout);
+				if (problem === null) {
+					continue;
+				}
+
+				this.logger.warn(`Challenge modes display disabled: realm ${realm.name} character_settings is unreadable (${problem}).`);
+				this.config.challengeModesModule = false;
+				break;
+			}
 		}
 
 		this.zhItemText = ZhItemText.load(this.logger);

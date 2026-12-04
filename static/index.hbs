@@ -20,6 +20,20 @@
 </div>
 {{/if}}
 
+{{#if showChallengeModes}}
+<div id="select-challenge-container">
+	<span class="filter-label">{{__ "index.challenge"}}:</span>
+	<div class="select">
+		<select id="select-challenge">
+			<option value="">{{__ "index.challenge.any"}}</option>
+			{{#each challengeModes}}
+			<option value="{{key}}">{{name}}</option>
+			{{/each}}
+		</select>
+	</div>
+</div>
+{{/if}}
+
 <br>
 
 <table id="results" class="stripe hover row-border">
@@ -31,6 +45,9 @@
 			<th>{{__ "index.col.class"}}</th>
 			<th>{{__ "index.col.race"}}</th>
 			<th>{{__ "index.col.online"}}</th>
+			{{#if showChallengeModes}}
+			<th>{{__ "index.col.challenge"}}</th>
+			{{/if}}
 		</tr>
 	</thead>
 	<tbody></tbody>
@@ -43,6 +60,9 @@
 		$("#select-realm").on("change", () => {
 			dt.draw();
 		});
+		$("#select-challenge").on("change", () => {
+			dt.draw();
+		});
 
 		dt = $("#results").DataTable({
 			processing: true,
@@ -53,6 +73,7 @@
 				url: `{{websiteRoot}}/search`,
 				data: d => {
 					d.realm = $("#select-realm").val();
+					{{#if showChallengeModes}}d.challenge = $("#select-challenge").val();{{/if}}
 				},
 			},
 			columnDefs: [
@@ -79,6 +100,15 @@
 					targets: 5,
 					render: online => online ? "🟢" : "🔴",
 				},
+				{{#if showChallengeModes}}
+				{
+					// The badges are built server side from the character_settings blob
+					searchable: false,
+					orderable: false,
+					targets: 6,
+					render: badges => badges || "",
+				},
+				{{/if}}
 			],
 			responsive: {
 				details: true,

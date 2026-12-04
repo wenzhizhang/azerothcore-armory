@@ -11,6 +11,7 @@
 	"loadDbcs": true,
 	"hideGameMasters": true,
 	"transmogModule": false,
+	"challengeModesModule": false,
 	"useZamCdn": false,
 	"defaultLanguage": "en",
 	"realms": [

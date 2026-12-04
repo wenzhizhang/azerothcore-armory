@@ -18,6 +18,58 @@ body {
 	margin-bottom: 0px;
 }
 
+.challenge-modes {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem;
+	margin-top: 0.5rem;
+}
+
+.challenge-modes-label {
+	color: #b9bdc4;
+	font-size: 0.85rem;
+}
+
+.challenge-badge {
+	display: inline-block;
+	padding: 0.05rem 0.5rem;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	font-size: 0.85rem;
+	line-height: 1.6;
+	cursor: help;
+}
+
+.challenge-badge-danger {
+	color: #ff8f84;
+	border-color: rgba(224, 85, 72, 0.6);
+	background-color: rgba(224, 85, 72, 0.14);
+}
+
+.challenge-badge-warning {
+	color: #ffc46b;
+	border-color: rgba(232, 162, 60, 0.6);
+	background-color: rgba(232, 162, 60, 0.14);
+}
+
+.challenge-badge-info {
+	color: #8ecbff;
+	border-color: rgba(86, 156, 214, 0.6);
+	background-color: rgba(86, 156, 214, 0.14);
+}
+
+.challenge-badge-dead {
+	color: #d7d7d7;
+	border-color: rgba(215, 215, 215, 0.45);
+	background-color: rgba(0, 0, 0, 0.35);
+}
+
+.challenge-badge-none {
+	color: #9aa0a6;
+	border-color: rgba(154, 160, 166, 0.35);
+}
+
 .lang-switch {
 	position: absolute;
 	top: 1rem;

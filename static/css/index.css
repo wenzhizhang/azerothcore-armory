@@ -10,3 +10,14 @@
 	align-self: center;
 	margin-right: 4px;
 }
+
+#select-challenge-container {
+	display: flex;
+	margin-top: 0.5rem;
+}
+
+#select-challenge-container .filter-label {
+	align-self: center;
+	margin-right: 4px;
+	white-space: nowrap;
+}

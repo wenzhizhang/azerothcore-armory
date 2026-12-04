@@ -2,6 +2,7 @@ import * as express from "express";
 import { RowDataPacket } from "mysql2/promise";
 
 import { Armory } from "../Armory";
+import { loadChallengeBadges } from "../ChallengeModes";
 import { IRealmConfig } from "../Config";
 import { I18n, Language } from "../i18n";
 import { getProfessions, ISkillRow } from "../Skills";
@@ -218,7 +219,7 @@ export class CharacterController {
 		res.render("character.hbs", {
 			title: `${I18n.translate("site.name", lang)} - ${charData.name}`,
 			zhTooltips: lang === "zh" && this.armory.zhItemText.isReady(),
-			...this.makeSharedDataObject(realm, charData, lang),
+			...(await this.makeSharedDataObject(realm, charData, lang)),
 			contentPath: this.armory.config.useZamCdn ? "https://wow.zamimg.com/modelviewer/live/" : this.armory.config.websiteRoot + "/data/",
 			data: {
 				race: charData.race,
@@ -278,7 +279,7 @@ export class CharacterController {
 
 		res.render("character-talents.hbs", {
 			title: `${I18n.translate("site.name", lang)} - ${charData.name} - ${I18n.translate("nav.talents", lang)}`,
-			...this.makeSharedDataObject(realm, charData, CharacterController.language(res)),
+			...(await this.makeSharedDataObject(realm, charData, lang)),
 			data: {
 				talents: await this.getTalents(realm.name, charData.guid),
 				trees: await this.getTalentTrees(charData.class),
@@ -307,7 +308,7 @@ export class CharacterController {
 
 		res.render("character-achievements.hbs", {
 			title: `${I18n.translate("site.name", lang)} - ${charData.name} - ${I18n.translate("nav.achievements", lang)}`,
-			...this.makeSharedDataObject(realm, charData, CharacterController.language(res)),
+			...(await this.makeSharedDataObject(realm, charData, lang)),
 		});
 	}
 
@@ -354,7 +355,7 @@ export class CharacterController {
 		res.render("character-pvp.hbs", {
 			title: `${I18n.translate("site.name", lang)} - ${charData.name} - ${I18n.translate("nav.pvp", lang)}`,
 			realm: realm.name,
-			...this.makeSharedDataObject(realm, charData, CharacterController.language(res)),
+			...(await this.makeSharedDataObject(realm, charData, lang)),
 			faction: Utils.getFactionFromRaceId(charData.race),
 			kills: await this.getPvpKills(realm.name, charData.guid),
 			arenaTeams: await this.getArenaTeams(realm.name, charData.guid),
@@ -378,7 +379,11 @@ export class CharacterController {
 		return params.join("&");
 	}
 
-	private makeSharedDataObject(realm: IRealmConfig, charData: ICharacterData, lang: Language) {
+	private async makeSharedDataObject(realm: IRealmConfig, charData: ICharacterData, lang: Language) {
+		const challengeModes = this.armory.config.challengeModesModule
+			? await loadChallengeBadges(this.armory.getCharactersDb(realm.name), charData.guid, this.armory.config.dbQueryTimeout, lang)
+			: null;
+
 		return {
 			lang,
 			realm: realm.name,
@@ -389,6 +394,8 @@ export class CharacterController {
 			level: charData.level,
 			online: charData.online === 1,
 			guild: charData.guild,
+			challengeModes: challengeModes ?? [],
+			showChallengeModes: challengeModes !== null,
 		};
 	}
 
